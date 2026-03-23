@@ -3,29 +3,40 @@ import SwiftUI
 struct AssessmentFlowView: View {
     @Environment(\.dismiss) private var dismiss
 
+    private let triageEngine = TriageEngine()
+
     @State private var draft = AssessmentDraft()
     @State private var stepIndex = AssessmentStep.bodyArea.rawValue
+    @State private var recommendationResult: RecommendationResult?
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                progressHeader
+            Group {
+                if let recommendationResult {
+                    RecommendationResultView(result: recommendationResult) {
+                        dismiss()
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        progressHeader
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        if shouldShowUrgentWarning {
-                            urgentWarningCard
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 24) {
+                                if shouldShowUrgentWarning {
+                                    urgentWarningCard
+                                }
+
+                                stepContent
+                                AssessmentSummaryView(draft: draft)
+                            }
+                            .padding(20)
                         }
 
-                        stepContent
-                        AssessmentSummaryView(draft: draft)
+                        actionBar
+                            .padding(20)
+                            .background(.bar)
                     }
-                    .padding(20)
                 }
-
-                actionBar
-                    .padding(20)
-                    .background(.bar)
             }
             .navigationTitle("New Assessment")
             .navigationBarTitleDisplayMode(.inline)
@@ -235,7 +246,7 @@ struct AssessmentFlowView: View {
 
             Button(primaryButtonTitle) {
                 if isLastStep {
-                    dismiss()
+                    recommendationResult = triageEngine.evaluate(draft)
                 } else {
                     stepIndex += 1
                 }
