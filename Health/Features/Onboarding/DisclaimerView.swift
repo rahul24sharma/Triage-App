@@ -8,6 +8,7 @@ struct DisclaimerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     headerCard
+                    whatToExpectCard
                     safetyCard
                     limitsCard
                     continueButton
@@ -26,6 +27,18 @@ struct DisclaimerView: View {
 
             Text("It helps users decide whether they may need urgent care, a near-term medical visit, or careful monitoring at home.")
                 .foregroundStyle(.secondary)
+        }
+        .cardStyle()
+    }
+
+    private var whatToExpectCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("What to expect")
+                .font(.headline)
+
+            Label("A short guided injury questionnaire", systemImage: "list.bullet.clipboard")
+            Label("A safety-first recommendation", systemImage: "checklist")
+            Label("A result saved only on this device", systemImage: "lock")
         }
         .cardStyle()
     }
@@ -58,7 +71,7 @@ struct DisclaimerView: View {
 
     private var continueButton: some View {
         Button(action: onContinue) {
-            Text("I Understand, Continue")
+            Text("I Understand, Start Check")
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)

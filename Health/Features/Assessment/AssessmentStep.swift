@@ -8,6 +8,7 @@ enum AssessmentStep: Int, CaseIterable {
     case swelling
     case function
     case redFlags
+    case photo
 
     var title: String {
         switch self {
@@ -18,6 +19,7 @@ enum AssessmentStep: Int, CaseIterable {
         case .swelling: "Swelling and Bruising"
         case .function: "How Well You Can Use It"
         case .redFlags: "Urgent Warning Signs"
+        case .photo: "Optional Photo"
         }
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-struct RecommendationResult: Equatable {
+struct RecommendationResult: Codable, Equatable {
     let category: TriageRecommendation
     let headline: String
     let summary: String

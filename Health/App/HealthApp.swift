@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct HealthApp: App {
+    @StateObject private var assessmentStore = AssessmentStore()
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environmentObject(assessmentStore)
         }
     }
 }

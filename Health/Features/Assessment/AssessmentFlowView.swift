@@ -2,12 +2,14 @@ import SwiftUI
 
 struct AssessmentFlowView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var assessmentStore: AssessmentStore
 
     private let triageEngine = TriageEngine()
 
     @State private var draft = AssessmentDraft()
     @State private var stepIndex = AssessmentStep.bodyArea.rawValue
     @State private var recommendationResult: RecommendationResult?
+    @State private var showCloseConfirmation = false
 
     var body: some View {
         NavigationStack {
@@ -43,9 +45,17 @@ struct AssessmentFlowView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Close") {
-                        dismiss()
+                        handleCloseTapped()
                     }
                 }
+            }
+            .alert("Discard This Assessment?", isPresented: $showCloseConfirmation) {
+                Button("Keep Editing", role: .cancel) {}
+                Button("Discard", role: .destructive) {
+                    dismiss()
+                }
+            } message: {
+                Text("Your current answers have not been finished yet.")
             }
         }
     }
@@ -56,8 +66,14 @@ struct AssessmentFlowView: View {
                 .font(.title2.bold())
 
             ProgressView(value: Double(stepIndex + 1), total: Double(AssessmentStep.allCases.count))
+                .accessibilityLabel("Assessment progress")
+                .accessibilityValue("Step \(stepIndex + 1) of \(AssessmentStep.allCases.count)")
 
             Text("Step \(stepIndex + 1) of \(AssessmentStep.allCases.count)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            Text("You can stop anytime. Finished results are saved automatically.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -233,6 +249,8 @@ struct AssessmentFlowView: View {
                     draft.symptomsWorsening = value
                 }
             }
+        case .photo:
+            PhotoAttachmentCard(photoPath: $draft.photoPath)
         }
     }
 
@@ -246,7 +264,12 @@ struct AssessmentFlowView: View {
 
             Button(primaryButtonTitle) {
                 if isLastStep {
-                    recommendationResult = triageEngine.evaluate(draft)
+                    let result = triageEngine.evaluate(draft)
+                    recommendationResult = result
+
+                    if let assessment = draft.makeAssessment(recommendationResult: result) {
+                        assessmentStore.add(assessment)
+                    }
                 } else {
                     stepIndex += 1
                 }
@@ -273,6 +296,8 @@ struct AssessmentFlowView: View {
             draft.canBearWeight != nil && draft.canUseLimbNormally != nil
         case .redFlags:
             true
+        case .photo:
+            true
         }
     }
 
@@ -281,7 +306,7 @@ struct AssessmentFlowView: View {
     }
 
     private var primaryButtonTitle: String {
-        isLastStep ? "Finish Intake" : "Continue"
+        isLastStep ? "See Recommendation" : "Continue"
     }
 
     private var currentStep: AssessmentStep {
@@ -302,5 +327,17 @@ struct AssessmentFlowView: View {
                 .foregroundStyle(.secondary)
         }
         .cardStyle()
+    }
+
+    private func handleCloseTapped() {
+        if recommendationResult != nil || !hasStartedAssessment {
+            dismiss()
+        } else {
+            showCloseConfirmation = true
+        }
+    }
+
+    private var hasStartedAssessment: Bool {
+        stepIndex > 0 || draft.bodyArea != nil || draft.mechanism != nil
     }
 }

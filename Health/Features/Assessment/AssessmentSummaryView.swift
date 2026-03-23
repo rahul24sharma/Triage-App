@@ -21,6 +21,7 @@ struct AssessmentSummaryView: View {
             summaryRow(label: "Numbness", value: boolText(draft.numbnessOrTingling))
             summaryRow(label: "Cold or Pale", value: boolText(draft.limbColdOrPale))
             summaryRow(label: "Worsening", value: boolText(draft.symptomsWorsening))
+            summaryRow(label: "Photo", value: draft.photoPath == nil ? "Not attached" : "Attached")
 
             if draft.isCompleteForTriage {
                 Text("This intake is ready for the triage engine.")

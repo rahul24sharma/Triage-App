@@ -2,7 +2,21 @@ import SwiftUI
 
 struct RecommendationResultView: View {
     let result: RecommendationResult
+    let showsDoneButton: Bool
+    let showsSavedStatus: Bool
     let onDone: () -> Void
+
+    init(
+        result: RecommendationResult,
+        showsDoneButton: Bool = true,
+        showsSavedStatus: Bool = true,
+        onDone: @escaping () -> Void
+    ) {
+        self.result = result
+        self.showsDoneButton = showsDoneButton
+        self.showsSavedStatus = showsSavedStatus
+        self.onDone = onDone
+    }
 
     var body: some View {
         ScrollView {
@@ -11,15 +25,18 @@ struct RecommendationResultView: View {
                 infoCard(title: "Why This Recommendation", items: result.reasons)
                 infoCard(title: "What To Do Next", items: result.nextSteps)
                 infoCard(title: "Seek Care Sooner If", items: result.warningSigns)
+                safetyFooter
 
-                Button(action: onDone) {
-                    Text("Done")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
+                if showsDoneButton {
+                    Button(action: onDone) {
+                        Text("Done")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(actionTint)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(actionTint)
             }
             .padding(20)
         }
@@ -37,6 +54,12 @@ struct RecommendationResultView: View {
 
             Text(result.summary)
                 .foregroundStyle(.secondary)
+
+            if showsSavedStatus {
+                Label("This assessment has been saved on this device.", systemImage: "checkmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .cardStyle()
     }
@@ -60,6 +83,17 @@ struct RecommendationResultView: View {
         case .careWithin24Hours: .orange
         case .homeCareWatch: .green
         }
+    }
+
+    private var safetyFooter: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Important")
+                .font(.headline)
+
+            Text("This result is based on the answers entered in the app and does not replace a clinician or imaging.")
+                .foregroundStyle(.secondary)
+        }
+        .cardStyle()
     }
 }
 

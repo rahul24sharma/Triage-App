@@ -21,6 +21,5 @@ struct Assessment: Identifiable, Codable, Equatable {
     let symptomsWorsening: Bool
     let notes: String
     let photoPath: String?
-    let recommendation: TriageRecommendation?
-    let recommendationReasons: [String]
+    let recommendationResult: RecommendationResult
 }

@@ -25,10 +25,7 @@ struct AssessmentDraft: Equatable {
         canUseLimbNormally != nil
     }
 
-    func makeAssessment(
-        recommendation: TriageRecommendation? = nil,
-        recommendationReasons: [String] = []
-    ) -> Assessment? {
+    func makeAssessment(recommendationResult: RecommendationResult) -> Assessment? {
         guard let bodyArea, let mechanism else {
             return nil
         }
@@ -56,8 +53,7 @@ struct AssessmentDraft: Equatable {
             symptomsWorsening: symptomsWorsening,
             notes: notes,
             photoPath: photoPath,
-            recommendation: recommendation,
-            recommendationReasons: recommendationReasons
+            recommendationResult: recommendationResult
         )
     }
 }
